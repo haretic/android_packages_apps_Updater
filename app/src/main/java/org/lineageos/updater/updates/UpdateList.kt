@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.android.settingslib.spa.widget.ui.Category
 import org.lineageos.updater.R
@@ -42,8 +43,10 @@ fun UpdateList(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var expandedItemIds by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val activeItems = items.filter { it.progress != null }
+    // haretic: the newest build when it is an update; earlier versions wait behind the bar
+    val newest = items.first().takeUnless { it.isOlder }
     val collapsedVisibleItems =
-        (listOf(items.first()) + activeItems).distinctBy { it.downloadId }
+        (listOfNotNull(newest) + activeItems).distinctBy { it.downloadId }
     val hiddenItemCount = items.size - collapsedVisibleItems.size
     val visibleItemIds = if (expanded) {
         items.map { it.downloadId }.toSet()
@@ -52,6 +55,13 @@ fun UpdateList(
     }
 
     Column(modifier = modifier) {
+        if (newest == null && !isUpdatesCheckStatusVisible) {
+            UpdateZeroStatePreference(
+                text = stringResource(R.string.updates_zero_state_title),
+                description = stringResource(R.string.updates_zero_state_earlier),
+                compactLandscape = compactLandscape,
+            )
+        }
         Category {
             items.forEach { item ->
                 AnimatedVisibility(visible = item.downloadId in visibleItemIds) {
@@ -84,6 +94,14 @@ fun UpdateList(
             CollapseBar(
                 expanded = expanded,
                 hiddenItemCount = hiddenItemCount,
+                // haretic: say what is behind it when that is only earlier versions
+                collapsedText = if (newest == null) {
+                    pluralStringResource(
+                        R.plurals.see_earlier_versions, hiddenItemCount, hiddenItemCount,
+                    )
+                } else {
+                    null
+                },
                 onExpandedChange = {
                     expanded = it
                     if (!it) expandedItemIds = emptySet()

@@ -18,8 +18,11 @@ import okhttp3.Request
 
 /**
  * haretic's updates, from GitHub releases: each release carries [CATALOG], the updates in it in
- * LineageOS's format, one per variant, each OTA zip an asset of the same release. The newest
- * release with a catalog is the one offered, prereleases only if the user asked for them;
+ * LineageOS's format, one per variant, each OTA zip an asset of the same release. Every listed
+ * release with a catalog is offered, prereleases only if the user asked for them: the list
+ * shows the newest and keeps the earlier ones for the user to go back to. GitHub's order is
+ * not relied on (it is by the date of the commit a release's tag points at, and haretic's
+ * releases share one: the stable release came first, hiding every nightly after it).
  * GitHub's API needs no token for public releases.
  */
 object GitHubCatalog {
@@ -29,8 +32,8 @@ object GitHubCatalog {
 
     private const val API_HOST = "api.github.com"
 
-    /** How many releases' catalogs are read before giving up on finding this build's. */
-    private const val MAX_CATALOGS = 3
+    /** How many releases' catalogs are read: the versions the user can move between. */
+    private const val MAX_CATALOGS = 8
 
     /** Hosts GitHub serves release assets from, which its download links redirect to. */
     private val ASSET_HOSTS = setOf(
@@ -80,9 +83,8 @@ object GitHubCatalog {
                     ?.let { release to it }
             }
             .take(MAX_CATALOGS)
-            .map { (release, asset) -> updates(client, release, asset).filter(wanted) }
-            .firstOrNull { it.isNotEmpty() }
-            .orEmpty()
+            .flatMap { (release, asset) -> updates(client, release, asset).filter(wanted) }
+            .toList()
     }
 
     private fun updates(client: OkHttpClient, release: Release, asset: Asset): List<NetworkUpdate> {

@@ -11,6 +11,8 @@ import org.lineageos.updater.updates.action.UpdateActions
 data class UpdateItemState(
     val downloadId: String,
     val isLocal: Boolean,
+    /** Older than the running build: offered to go back to, not as an update. */
+    val isOlder: Boolean = false,
 
     val buildDate: String,
     val buildVersion: String,

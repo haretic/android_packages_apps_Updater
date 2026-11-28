@@ -62,7 +62,10 @@ class UpdatesRepository(
         val networkIds = networkUpdates.map { it.downloadId }.toSet()
 
         // haretic: also when none are stored, as after installing the last one or on a new install
-        if (networkUpdates.any { it.downloadId !in localUpdates }) {
+        // Only of newer builds: earlier ones are listed, not announced
+        if (networkUpdates.any {
+                it.downloadId !in localUpdates && !DeviceInfoUtils.isOlderBuild(it.timestamp)
+            }) {
             notificationHelper.showNewUpdatesNotification()
         }
 
@@ -97,6 +100,12 @@ class UpdatesRepository(
     private fun filterUpdates(update: Update): Boolean {
         val isCurrentBuild = update.timestamp == DeviceInfoUtils.buildDateTimestamp
         val isOlderBuild = update.timestamp < DeviceInfoUtils.buildDateTimestamp
+
+        // haretic: earlier builds stay, the one running is no update
+        if (isCurrentBuild && DeviceInfoUtils.hareticVersion.isNotEmpty()) {
+            Log.d(TAG, "${update.name} is the current build")
+            return false
+        }
 
         if (!DeviceInfoUtils.isDowngradingAllowed && (isOlderBuild || isCurrentBuild)) {
             Log.d(TAG, "${update.name} is not newer than the current build")

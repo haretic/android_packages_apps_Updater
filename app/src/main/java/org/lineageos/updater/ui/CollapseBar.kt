@@ -44,12 +44,13 @@ fun CollapseBar(
     hiddenItemCount: Int,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    collapsedText: String? = null,
 ) {
     val text =
         if (expanded) {
             stringResource(R.string.see_less)
         } else {
-            stringResource(R.string.see_more, hiddenItemCount)
+            collapsedText ?: stringResource(R.string.see_more, hiddenItemCount)
         }
 
     Row(

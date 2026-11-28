@@ -254,12 +254,16 @@ class UpdateActionHandler(
             update.version,
             buildDate,
         )
+        val older = DeviceInfoUtils.isOlderBuild(update.timestamp)
         showDialog(
             AlertDialogState(
-                title = activity.getString(R.string.apply_update_dialog_title),
+                title = activity.getString(
+                    if (older) R.string.apply_earlier_dialog_title
+                    else R.string.apply_update_dialog_title
+                ),
                 text = AnnotatedString(
                     activity.getString(
-                        messageRes,
+                        if (older) R.string.apply_earlier_dialog_message else messageRes,
                         buildInfoText,
                         activity.getString(android.R.string.ok),
                     )

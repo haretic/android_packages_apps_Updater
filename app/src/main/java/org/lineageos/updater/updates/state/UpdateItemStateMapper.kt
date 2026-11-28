@@ -168,6 +168,7 @@ class UpdateItemStateMapper(
         return UpdateItemState(
             downloadId = update.downloadId,
             isLocal = state.isFullyDownloaded,
+            isOlder = DeviceInfoUtils.isOlderBuild(update.timestamp),
             buildDate = StringUtil.formatBuildDate(context, update.timestamp),
             buildVersion = context.getString(
                 R.string.list_build_version,
@@ -191,7 +192,12 @@ class UpdateItemStateMapper(
             installNote = when (state.installBlockedReason) {
                 InstallUtils.BlockedReason.DOWNGRADE -> R.string.list_downgrade_blocked
                 InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> R.string.list_major_upgrade_recovery_install
-                InstallUtils.BlockedReason.NONE -> R.string.list_full_install
+                InstallUtils.BlockedReason.NONE ->
+                    if (DeviceInfoUtils.isOlderBuild(update.timestamp)) {
+                        R.string.list_earlier_version
+                    } else {
+                        R.string.list_full_install
+                    }
             },
             progress = progress,
             actions = actions,

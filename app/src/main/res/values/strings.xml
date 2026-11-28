@@ -141,11 +141,19 @@
     <string name="list_major_android_upgrade">Major Android upgrade</string>
     <string name="list_full_install">Full install: Safe to install over any previous build</string>
     <string name="list_major_upgrade_recovery_install">Android upgrades must be installed with the <xliff:g id="brand_name" example="haretic">%1$s</xliff:g> installer, as the guide on the release page explains.</string>
+    <string name="list_earlier_version">Earlier version: apps and settings from the newer one may not work with it</string>
+    <string name="updates_zero_state_earlier">This is the newest build. Earlier versions are below, should you want to go back.</string>
+    <string name="apply_earlier_dialog_title">Go back to an earlier version</string>
+    <string name="apply_earlier_dialog_message">You are about to install <xliff:g id="update_name">%1$s</xliff:g>, which is older than the system now running.\n\nThings may break: apps and settings changed since then may stop working, and if the r1 cannot start with your data it will ask for a factory reset, which erases everything on it. Back up what matters first.\n\nPress <xliff:g id="ok">%2$s</xliff:g> to install it. The r1 keeps working during the installation and restarts into the earlier version afterwards.</string>
     <string name="list_downgrade_blocked">This build is older than the installed system and cannot be applied.</string>
     <string name="list_download_progress_newer"><xliff:g id="filesize_without_unit" example="12.2">%1$s</xliff:g> of <xliff:g id="filesize_without_unit" example="310 MB">%2$s</xliff:g></string>
     <string name="list_download_progress_eta_newer"><xliff:g id="filesize_without_unit" example="12.2">%1$s</xliff:g> of <xliff:g id="filesize_without_unit" example="310 MB">%2$s</xliff:g> (<xliff:g id="eta" example="3 minutes left">%3$s</xliff:g>)</string>
     <string name="list_verifying_update">Verifying update</string>
     <string name="see_more">See %1$d more</string>
+    <plurals name="see_earlier_versions">
+        <item quantity="one">See %1$d earlier version</item>
+        <item quantity="other">See %1$d earlier versions</item>
+    </plurals>
     <string name="see_less">See less</string>
 
     <string name="action_download">Download</string>

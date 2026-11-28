@@ -95,7 +95,13 @@ object DeviceInfoUtils : SettingsLibDeviceInfoUtils() {
     // Mutable at runtime
     @JvmStatic
     val isDowngradingAllowed: Boolean
-        get() = SystemProperties.getBoolean(PROP_UPDATER_ALLOW_DOWNGRADING, false)
+        // haretic: the version is the user's choice, an earlier one behind a warning
+        get() = hareticVersion.isNotEmpty() ||
+                SystemProperties.getBoolean(PROP_UPDATER_ALLOW_DOWNGRADING, false)
+
+    /** Whether a build is older than the one running. */
+    @JvmStatic
+    fun isOlderBuild(timestamp: Long) = timestamp < buildDateTimestamp
 
     @JvmStatic
     val isMajorUpdateAllowed: Boolean
